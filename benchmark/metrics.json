@@ -1,0 +1,1211 @@
+{
+  "data": "generated retail scenario, seed 42",
+  "mode": "offline",
+  "seed": 42,
+  "series": 5100,
+  "days": 1160,
+  "training_days_at_final_fit": 1070,
+  "training_dates": [
+    "2022-01-01",
+    "2024-12-05"
+  ],
+  "validation_dates": [
+    "2024-10-07",
+    "2024-12-05"
+  ],
+  "forecast_test_dates": [
+    "2024-12-06",
+    "2025-01-04"
+  ],
+  "simulation_test_dates": [
+    "2024-12-06",
+    "2025-03-05"
+  ],
+  "weather_input": "past-only regional temperature climatology",
+  "selection": {
+    "model": "Histogram gradient boosting",
+    "metric": "30-day high-volume MAPE, positive actuals",
+    "validation_scores": {
+      "Weekly seasonal average": {
+        "mape_pct_positive_actuals": 9.431918756291804,
+        "one_minus_mape_pct": 90.56808124370819,
+        "wape_pct": 8.828741350216117,
+        "mae_units": 22.23751633986928,
+        "zero_actual_pct": 0.0
+      },
+      "Histogram gradient boosting": {
+        "mape_pct_positive_actuals": 6.527847936559292,
+        "one_minus_mape_pct": 93.4721520634407,
+        "wape_pct": 5.786402357076119,
+        "mae_units": 14.57458224907546,
+        "zero_actual_pct": 0.0
+      },
+      "Pooled ridge": {
+        "mape_pct_positive_actuals": 7.265534899476872,
+        "one_minus_mape_pct": 92.73446510052312,
+        "wape_pct": 6.484228434619023,
+        "mae_units": 16.332241487939374,
+        "zero_actual_pct": 0.0
+      }
+    },
+    "high_volume_series": 1020,
+    "high_volume_definition": "top 20% by mean sales over 90 days before validation",
+    "pilot_series": [
+      "SKU-03230",
+      "SKU-03416",
+      "SKU-00124",
+      "SKU-00913",
+      "SKU-03516",
+      "SKU-01713",
+      "SKU-03690",
+      "SKU-02145",
+      "SKU-02165",
+      "SKU-03316",
+      "SKU-03346",
+      "SKU-03139"
+    ]
+  },
+  "forecast_test": {
+    "Weekly seasonal average": {
+      "14": {
+        "all_series": {
+          "mape_pct_positive_actuals": 17.075846267824833,
+          "one_minus_mape_pct": 82.92415373217517,
+          "wape_pct": 9.557612132764756,
+          "mae_units": 8.574362745098039,
+          "zero_actual_pct": 0.11344537815126049
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 7.80152385906656,
+          "one_minus_mape_pct": 92.19847614093344,
+          "wape_pct": 7.056029954733697,
+          "mae_units": 18.57002801120448,
+          "zero_actual_pct": 0.0
+        }
+      },
+      "30": {
+        "all_series": {
+          "mape_pct_positive_actuals": 17.550130133335898,
+          "one_minus_mape_pct": 82.4498698666641,
+          "wape_pct": 10.689708225010722,
+          "mae_units": 9.759019607843138,
+          "zero_actual_pct": 0.1
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 8.904770746546074,
+          "one_minus_mape_pct": 91.09522925345392,
+          "wape_pct": 8.384568634964646,
+          "mae_units": 22.452614379084967,
+          "zero_actual_pct": 0.0
+        }
+      }
+    },
+    "Histogram gradient boosting": {
+      "14": {
+        "all_series": {
+          "mape_pct_positive_actuals": 15.589965546270248,
+          "one_minus_mape_pct": 84.41003445372975,
+          "wape_pct": 8.020119005429477,
+          "mae_units": 7.195040838251166,
+          "zero_actual_pct": 0.11344537815126049
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 6.312531057478667,
+          "one_minus_mape_pct": 93.68746894252133,
+          "wape_pct": 5.545432580084027,
+          "mae_units": 14.594444610785791,
+          "zero_actual_pct": 0.0
+        }
+      },
+      "30": {
+        "all_series": {
+          "mape_pct_positive_actuals": 15.485219852484233,
+          "one_minus_mape_pct": 84.51478014751576,
+          "wape_pct": 8.11212996182304,
+          "mae_units": 7.405855584867793,
+          "zero_actual_pct": 0.1
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 6.424580210738286,
+          "one_minus_mape_pct": 93.57541978926172,
+          "wape_pct": 5.673088227064139,
+          "mae_units": 15.191677454893304,
+          "zero_actual_pct": 0.0
+        }
+      }
+    },
+    "Pooled ridge": {
+      "14": {
+        "all_series": {
+          "mape_pct_positive_actuals": 16.36340600086423,
+          "one_minus_mape_pct": 83.63659399913577,
+          "wape_pct": 8.596369816456146,
+          "mae_units": 7.712009241787993,
+          "zero_actual_pct": 0.11344537815126049
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 7.016071742509496,
+          "one_minus_mape_pct": 92.9839282574905,
+          "wape_pct": 6.1506467610618705,
+          "mae_units": 16.187244579838772,
+          "zero_actual_pct": 0.0
+        }
+      },
+      "30": {
+        "all_series": {
+          "mape_pct_positive_actuals": 16.473170673664914,
+          "one_minus_mape_pct": 83.52682932633509,
+          "wape_pct": 9.04361436613194,
+          "mae_units": 8.25624124317621,
+          "zero_actual_pct": 0.1
+        },
+        "high_volume": {
+          "mape_pct_positive_actuals": 7.495869934957488,
+          "one_minus_mape_pct": 92.50413006504252,
+          "wape_pct": 6.69878437108873,
+          "mae_units": 17.938337538974736,
+          "zero_actual_pct": 0.0
+        }
+      }
+    }
+  },
+  "pilot_forecast_test": {
+    "Weekly seasonal average": {
+      "14": {
+        "mape_pct_positive_actuals": 16.26407316386565,
+        "one_minus_mape_pct": 83.73592683613435,
+        "wape_pct": 7.338455012489985,
+        "mae_units": 9.267857142857142,
+        "zero_actual_pct": 1.1904761904761905
+      },
+      "30": {
+        "mape_pct_positive_actuals": 16.631611497502146,
+        "one_minus_mape_pct": 83.36838850249787,
+        "wape_pct": 8.319715885569863,
+        "mae_units": 10.606944444444444,
+        "zero_actual_pct": 1.3888888888888888
+      }
+    },
+    "Histogram gradient boosting": {
+      "14": {
+        "mape_pct_positive_actuals": 14.734105864159769,
+        "one_minus_mape_pct": 85.26589413584023,
+        "wape_pct": 6.9426931395694575,
+        "mae_units": 8.768042877514594,
+        "zero_actual_pct": 1.1904761904761905
+      },
+      "30": {
+        "mape_pct_positive_actuals": 14.723673230034883,
+        "one_minus_mape_pct": 85.27632676996511,
+        "wape_pct": 6.546702872896961,
+        "mae_units": 8.346500604370885,
+        "zero_actual_pct": 1.3888888888888888
+      }
+    },
+    "Pooled ridge": {
+      "14": {
+        "mape_pct_positive_actuals": 14.551701003907203,
+        "one_minus_mape_pct": 85.4482989960928,
+        "wape_pct": 6.208617062608444,
+        "mae_units": 7.840965965319247,
+        "zero_actual_pct": 1.1904761904761905
+      },
+      "30": {
+        "mape_pct_positive_actuals": 15.615132327001332,
+        "one_minus_mape_pct": 84.38486767299867,
+        "wape_pct": 6.450855619889666,
+        "mae_units": 8.224303344057667,
+        "zero_actual_pct": 1.3888888888888888
+      }
+    },
+    "ARIMA(2,0,1)": {
+      "14": {
+        "mape_pct_positive_actuals": 15.167635934147535,
+        "one_minus_mape_pct": 84.83236406585246,
+        "wape_pct": 6.429912133613931,
+        "mae_units": 8.12044319874326,
+        "zero_actual_pct": 1.1904761904761905
+      },
+      "30": {
+        "mape_pct_positive_actuals": 15.903604011668577,
+        "one_minus_mape_pct": 84.09639598833142,
+        "wape_pct": 7.24496125963033,
+        "mae_units": 9.236721859257035,
+        "zero_actual_pct": 1.3888888888888888
+      }
+    }
+  },
+  "costs_assumed": true,
+  "inventory_validation": {
+    "static": {
+      "selected": {
+        "safety": 8.0,
+        "lot_scale": 1.0,
+        "holding_cost": 1628657.0823610194,
+        "stockout_lost_revenue": 14811299.472914437,
+        "shipping_cost": 3276755.6387464735,
+        "lost_units": 804634.0,
+        "ordered_units": 27113866.0,
+        "purchase_orders": 43715.0,
+        "total_modeled_cost": 19716712.19402193,
+        "fill_rate_pct": 96.96497908881253,
+        "closing_on_hand_units": 2353263.0,
+        "closing_in_transit_units": 2431066.0
+      },
+      "grid": [
+        {
+          "safety": 0.0,
+          "lot_scale": 1.0,
+          "holding_cost": 997528.8166397339,
+          "stockout_lost_revenue": 39933960.14210988,
+          "shipping_cost": 2996626.7349689743,
+          "lost_units": 2162715.0,
+          "ordered_units": 24567759.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 43928115.69371859,
+          "fill_rate_pct": 91.84239635668038,
+          "closing_on_hand_units": 1385471.0,
+          "closing_in_transit_units": 2210832.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1028258.7634035018,
+          "stockout_lost_revenue": 36780137.19650753,
+          "shipping_cost": 3023269.610102554,
+          "lost_units": 1990126.0,
+          "ordered_units": 24810540.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 40831665.57001359,
+          "fill_rate_pct": 92.49338950889734,
+          "closing_on_hand_units": 1428762.0,
+          "closing_in_transit_units": 2237733.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1060493.4828662092,
+          "stockout_lost_revenue": 33896966.43851081,
+          "shipping_cost": 3048328.0515901432,
+          "lost_units": 1832588.0,
+          "ordered_units": 25038632.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 38005787.97296717,
+          "fill_rate_pct": 93.08761138406872,
+          "closing_on_hand_units": 1475573.0,
+          "closing_in_transit_units": 2261476.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1094316.8093479685,
+          "stockout_lost_revenue": 31313327.866658278,
+          "shipping_cost": 3071643.7880091965,
+          "lost_units": 1691685.0,
+          "ordered_units": 25250827.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 35479288.46401544,
+          "fill_rate_pct": 93.61908724942994,
+          "closing_on_hand_units": 1525562.0,
+          "closing_in_transit_units": 2282779.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1129747.5205786412,
+          "stockout_lost_revenue": 29007803.555267803,
+          "shipping_cost": 3093319.7746125646,
+          "lost_units": 1566612.0,
+          "ordered_units": 25448126.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 33230870.85045901,
+          "fill_rate_pct": 94.09085350641752,
+          "closing_on_hand_units": 1578381.0,
+          "closing_in_transit_units": 2302186.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1166622.623563941,
+          "stockout_lost_revenue": 26987435.80930289,
+          "shipping_cost": 3113392.261061357,
+          "lost_units": 1457360.0,
+          "ordered_units": 25630574.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 31267450.693928186,
+          "fill_rate_pct": 94.50294410237674,
+          "closing_on_hand_units": 1634597.0,
+          "closing_in_transit_units": 2319166.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1204857.5168418742,
+          "stockout_lost_revenue": 25210930.90232014,
+          "shipping_cost": 3132097.788233743,
+          "lost_units": 1361215.0,
+          "ordered_units": 25800532.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 29547886.207395755,
+          "fill_rate_pct": 94.86559604786515,
+          "closing_on_hand_units": 1693128.0,
+          "closing_in_transit_units": 2334448.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1284605.16338917,
+          "stockout_lost_revenue": 22248174.472727023,
+          "shipping_cost": 3166195.57440507,
+          "lost_units": 1201258.0,
+          "ordered_units": 26109690.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 26698975.210521262,
+          "fill_rate_pct": 95.46894221505524,
+          "closing_on_hand_units": 1816050.0,
+          "closing_in_transit_units": 2360727.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1452598.0562404068,
+          "stockout_lost_revenue": 17824568.355460532,
+          "shipping_cost": 3225711.5671138596,
+          "lost_units": 964695.0,
+          "ordered_units": 26649388.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 22502877.978814796,
+          "fill_rate_pct": 96.3612406411884,
+          "closing_on_hand_units": 2078414.0,
+          "closing_in_transit_units": 2401498.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1628657.0823610194,
+          "stockout_lost_revenue": 14811299.472914437,
+          "shipping_cost": 3276755.6387464735,
+          "lost_units": 804634.0,
+          "ordered_units": 27113866.0,
+          "purchase_orders": 43715.0,
+          "total_modeled_cost": 19716712.19402193,
+          "fill_rate_pct": 96.96497908881253,
+          "closing_on_hand_units": 2353263.0,
+          "closing_in_transit_units": 2431066.0
+        }
+      ]
+    },
+    "rolling_weekly": {
+      "selected": {
+        "safety": 8.0,
+        "lot_scale": 1.0,
+        "holding_cost": 1670872.7575265036,
+        "stockout_lost_revenue": 11522048.230245505,
+        "shipping_cost": 3319525.259040965,
+        "lost_units": 632306.0,
+        "ordered_units": 27505215.0,
+        "purchase_orders": 43716.0,
+        "total_modeled_cost": 16512446.246812973,
+        "fill_rate_pct": 97.61498776801712,
+        "closing_on_hand_units": 2492893.0,
+        "closing_in_transit_units": 2510457.0
+      },
+      "grid": [
+        {
+          "safety": 0.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1000783.8758743112,
+          "stockout_lost_revenue": 29403284.013821226,
+          "shipping_cost": 3079512.2038346054,
+          "lost_units": 1599573.0,
+          "ordered_units": 25323205.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 33483580.09353014,
+          "fill_rate_pct": 93.96652701231754,
+          "closing_on_hand_units": 1413591.0,
+          "closing_in_transit_units": 2375016.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1032989.6928430428,
+          "stockout_lost_revenue": 26475089.928896133,
+          "shipping_cost": 3104867.048354073,
+          "lost_units": 1439564.0,
+          "ordered_units": 25553807.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 30612946.67009325,
+          "fill_rate_pct": 94.57006931972462,
+          "closing_on_hand_units": 1462261.0,
+          "closing_in_transit_units": 2396939.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1066927.065592049,
+          "stockout_lost_revenue": 23873920.51526932,
+          "shipping_cost": 3128386.7045655893,
+          "lost_units": 1297724.0,
+          "ordered_units": 25767475.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 28069234.28542696,
+          "fill_rate_pct": 95.10507948091944,
+          "closing_on_hand_units": 1514185.0,
+          "closing_in_transit_units": 2416843.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1102642.8057544306,
+          "stockout_lost_revenue": 21600142.86380548,
+          "shipping_cost": 3150014.0938279848,
+          "lost_units": 1173999.0,
+          "ordered_units": 25963813.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 25852799.763387896,
+          "fill_rate_pct": 95.5717611799735,
+          "closing_on_hand_units": 1569196.0,
+          "closing_in_transit_units": 2434445.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1140029.4353674597,
+          "stockout_lost_revenue": 19635808.79987635,
+          "shipping_cost": 3169844.4826372536,
+          "lost_units": 1067365.0,
+          "ordered_units": 26143634.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 23945682.717881065,
+          "fill_rate_pct": 95.97397687039123,
+          "closing_on_hand_units": 1627049.0,
+          "closing_in_transit_units": 2449779.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 1.0,
+          "holding_cost": 1179018.1843862787,
+          "stockout_lost_revenue": 17957226.50886124,
+          "shipping_cost": 3187974.5541598895,
+          "lost_units": 976600.0,
+          "ordered_units": 26308204.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 22324219.24740741,
+          "fill_rate_pct": 96.31633584727255,
+          "closing_on_hand_units": 1687453.0,
+          "closing_in_transit_units": 2463180.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1219399.4303428098,
+          "stockout_lost_revenue": 16535251.681655722,
+          "shipping_cost": 3204600.1114894524,
+          "lost_units": 899925.0,
+          "ordered_units": 26459225.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 20959251.223487984,
+          "fill_rate_pct": 96.60554836919594,
+          "closing_on_hand_units": 1750501.0,
+          "closing_in_transit_units": 2474478.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1303599.0738112468,
+          "stockout_lost_revenue": 14341426.984211586,
+          "shipping_cost": 3234259.399318291,
+          "lost_units": 781945.0,
+          "ordered_units": 26728368.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 18879285.457341123,
+          "fill_rate_pct": 97.05056034619653,
+          "closing_on_hand_units": 1884476.0,
+          "closing_in_transit_units": 2491666.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1482783.0685820673,
+          "stockout_lost_revenue": 12037095.119508563,
+          "shipping_cost": 3281785.1995974933,
+          "lost_units": 659135.0,
+          "ordered_units": 27161137.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 16801663.387688123,
+          "fill_rate_pct": 97.5137907318165,
+          "closing_on_hand_units": 2178091.0,
+          "closing_in_transit_units": 2508010.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1670872.7575265036,
+          "stockout_lost_revenue": 11522048.230245505,
+          "shipping_cost": 3319525.259040965,
+          "lost_units": 632306.0,
+          "ordered_units": 27505215.0,
+          "purchase_orders": 43716.0,
+          "total_modeled_cost": 16512446.246812973,
+          "fill_rate_pct": 97.61498776801712,
+          "closing_on_hand_units": 2492893.0,
+          "closing_in_transit_units": 2510457.0
+        }
+      ]
+    },
+    "dynamic": {
+      "selected": {
+        "safety": 3.0,
+        "lot_scale": 1.0,
+        "holding_cost": 729970.0743498602,
+        "stockout_lost_revenue": 571480.1163671579,
+        "shipping_cost": 3403395.4412648785,
+        "lost_units": 33270.0,
+        "ordered_units": 26661740.0,
+        "purchase_orders": 75165.0,
+        "total_modeled_cost": 4704845.631981896,
+        "fill_rate_pct": 99.87450798037965,
+        "closing_on_hand_units": 1066964.0,
+        "closing_in_transit_units": 2493875.0
+      },
+      "grid": [
+        {
+          "safety": 0.0,
+          "lot_scale": 0.6,
+          "holding_cost": 404058.2564970237,
+          "stockout_lost_revenue": 6861611.858883347,
+          "shipping_cost": 3599391.6055140076,
+          "lost_units": 366405.0,
+          "ordered_units": 25726073.0,
+          "purchase_orders": 119128.0,
+          "total_modeled_cost": 10865061.720894378,
+          "fill_rate_pct": 98.61794699582214,
+          "closing_on_hand_units": 486809.0,
+          "closing_in_transit_units": 2471498.0
+        },
+        {
+          "safety": 0.0,
+          "lot_scale": 0.85,
+          "holding_cost": 475342.220641295,
+          "stockout_lost_revenue": 6034560.348708783,
+          "shipping_cost": 3434276.5893736384,
+          "lost_units": 316356.0,
+          "ordered_units": 25922626.0,
+          "purchase_orders": 92034.0,
+          "total_modeled_cost": 9944179.158723718,
+          "fill_rate_pct": 98.80672818277672,
+          "closing_on_hand_units": 644693.0,
+          "closing_in_transit_units": 2460118.0
+        },
+        {
+          "safety": 0.0,
+          "lot_scale": 1.0,
+          "holding_cost": 525004.7477624492,
+          "stockout_lost_revenue": 5575327.798589849,
+          "shipping_cost": 3368365.7232285105,
+          "lost_units": 289764.0,
+          "ordered_units": 26044387.0,
+          "purchase_orders": 80285.0,
+          "total_modeled_cost": 9468698.269580808,
+          "fill_rate_pct": 98.907031272219,
+          "closing_on_hand_units": 741175.0,
+          "closing_in_transit_units": 2458805.0
+        },
+        {
+          "safety": 0.0,
+          "lot_scale": 1.25,
+          "holding_cost": 611316.2448863011,
+          "stockout_lost_revenue": 4907818.050294274,
+          "shipping_cost": 3300363.0559484046,
+          "lost_units": 252201.0,
+          "ordered_units": 26249529.0,
+          "purchase_orders": 66416.0,
+          "total_modeled_cost": 8819497.35112898,
+          "fill_rate_pct": 99.04871617552527,
+          "closing_on_hand_units": 926827.0,
+          "closing_in_transit_units": 2440732.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 0.6,
+          "holding_cost": 430125.1872867897,
+          "stockout_lost_revenue": 4118718.323041955,
+          "shipping_cost": 3617290.958746288,
+          "lost_units": 220959.0,
+          "ordered_units": 25923428.0,
+          "purchase_orders": 118584.0,
+          "total_modeled_cost": 8166134.4690750325,
+          "fill_rate_pct": 99.16655872668186,
+          "closing_on_hand_units": 528572.0,
+          "closing_in_transit_units": 2481644.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 0.85,
+          "holding_cost": 503613.62404470146,
+          "stockout_lost_revenue": 3608052.453416597,
+          "shipping_cost": 3452010.4959582845,
+          "lost_units": 190105.0,
+          "ordered_units": 26111461.0,
+          "purchase_orders": 91610.0,
+          "total_modeled_cost": 7563676.573419583,
+          "fill_rate_pct": 99.28293777006527,
+          "closing_on_hand_units": 689300.0,
+          "closing_in_transit_units": 2478095.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 1.0,
+          "holding_cost": 554491.0579034622,
+          "stockout_lost_revenue": 3327167.82852889,
+          "shipping_cost": 3384507.927140223,
+          "lost_units": 173172.0,
+          "ordered_units": 26216657.0,
+          "purchase_orders": 79869.0,
+          "total_modeled_cost": 7266166.813572574,
+          "fill_rate_pct": 99.34680781419607,
+          "closing_on_hand_units": 791031.0,
+          "closing_in_transit_units": 2464627.0
+        },
+        {
+          "safety": 0.5,
+          "lot_scale": 1.25,
+          "holding_cost": 643114.192815547,
+          "stockout_lost_revenue": 2910834.9669012595,
+          "shipping_cost": 3316366.2708571157,
+          "lost_units": 150740.0,
+          "ordered_units": 26409546.0,
+          "purchase_orders": 66064.0,
+          "total_modeled_cost": 6870315.430573922,
+          "fill_rate_pct": 99.43141968627674,
+          "closing_on_hand_units": 968972.0,
+          "closing_in_transit_units": 2457143.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 0.6,
+          "holding_cost": 459154.0906707809,
+          "stockout_lost_revenue": 2365845.002946147,
+          "shipping_cost": 3626761.7366001448,
+          "lost_units": 128494.0,
+          "ordered_units": 26074434.0,
+          "purchase_orders": 117513.0,
+          "total_modeled_cost": 6451760.830217073,
+          "fill_rate_pct": 99.51532997988883,
+          "closing_on_hand_units": 576386.0,
+          "closing_in_transit_units": 2492371.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 0.85,
+          "holding_cost": 534338.5863234585,
+          "stockout_lost_revenue": 2096882.6181597896,
+          "shipping_cost": 3460705.6352011734,
+          "lost_units": 112472.0,
+          "ordered_units": 26244464.0,
+          "purchase_orders": 90707.0,
+          "total_modeled_cost": 6091926.839684421,
+          "fill_rate_pct": 99.57576379829453,
+          "closing_on_hand_units": 737619.0,
+          "closing_in_transit_units": 2485146.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 1.0,
+          "holding_cost": 586531.87026054,
+          "stockout_lost_revenue": 1943351.1316201962,
+          "shipping_cost": 3394593.85608548,
+          "lost_units": 102741.0,
+          "ordered_units": 26353211.0,
+          "purchase_orders": 79119.0,
+          "total_modeled_cost": 5924476.857966216,
+          "fill_rate_pct": 99.61246842236804,
+          "closing_on_hand_units": 845863.0,
+          "closing_in_transit_units": 2475918.0
+        },
+        {
+          "safety": 1.0,
+          "lot_scale": 1.25,
+          "holding_cost": 676515.4148435576,
+          "stockout_lost_revenue": 1705004.1395142341,
+          "shipping_cost": 3323850.1991386195,
+          "lost_units": 90492.0,
+          "ordered_units": 26517328.0,
+          "purchase_orders": 65408.0,
+          "total_modeled_cost": 5705369.753496411,
+          "fill_rate_pct": 99.65867075925803,
+          "closing_on_hand_units": 1018228.0,
+          "closing_in_transit_units": 2455421.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 0.6,
+          "holding_cost": 490684.8356922407,
+          "stockout_lost_revenue": 1376211.1531286235,
+          "shipping_cost": 3628250.652401711,
+          "lost_units": 76476.0,
+          "ordered_units": 26182909.0,
+          "purchase_orders": 115959.0,
+          "total_modeled_cost": 5495146.641222575,
+          "fill_rate_pct": 99.71153809159944,
+          "closing_on_hand_units": 626479.0,
+          "closing_in_transit_units": 2498735.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 0.85,
+          "holding_cost": 567442.6704581196,
+          "stockout_lost_revenue": 1239345.3212879472,
+          "shipping_cost": 3464615.1497814143,
+          "lost_units": 68264.0,
+          "ordered_units": 26345876.0,
+          "purchase_orders": 89559.0,
+          "total_modeled_cost": 5271403.141527481,
+          "fill_rate_pct": 99.74251315817962,
+          "closing_on_hand_units": 785028.0,
+          "closing_in_transit_units": 2494941.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 1.0,
+          "holding_cost": 620516.9606003544,
+          "stockout_lost_revenue": 1165221.1013557075,
+          "shipping_cost": 3398445.012971778,
+          "lost_units": 63565.0,
+          "ordered_units": 26444600.0,
+          "purchase_orders": 78138.0,
+          "total_modeled_cost": 5184183.07492784,
+          "fill_rate_pct": 99.76023744432918,
+          "closing_on_hand_units": 903708.0,
+          "closing_in_transit_units": 2470286.0
+        },
+        {
+          "safety": 1.5,
+          "lot_scale": 1.25,
+          "holding_cost": 712086.8134197633,
+          "stockout_lost_revenue": 1047537.7503021783,
+          "shipping_cost": 3328904.8746148073,
+          "lost_units": 57395.0,
+          "ordered_units": 26604494.0,
+          "purchase_orders": 64674.0,
+          "total_modeled_cost": 5088529.438336749,
+          "fill_rate_pct": 99.78351023546406,
+          "closing_on_hand_units": 1074104.0,
+          "closing_in_transit_units": 2453614.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 0.6,
+          "holding_cost": 524238.5384066318,
+          "stockout_lost_revenue": 892276.0664499718,
+          "shipping_cost": 3626939.187211893,
+          "lost_units": 50653.0,
+          "ordered_units": 26267441.0,
+          "purchase_orders": 114328.0,
+          "total_modeled_cost": 5043453.792068496,
+          "fill_rate_pct": 99.80894056898617,
+          "closing_on_hand_units": 680319.0,
+          "closing_in_transit_units": 2503604.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 0.85,
+          "holding_cost": 602267.930893586,
+          "stockout_lost_revenue": 832623.3738792146,
+          "shipping_cost": 3465500.1703144936,
+          "lost_units": 46978.0,
+          "ordered_units": 26422108.0,
+          "purchase_orders": 88359.0,
+          "total_modeled_cost": 4900391.475087294,
+          "fill_rate_pct": 99.82280240163134,
+          "closing_on_hand_units": 843250.0,
+          "closing_in_transit_units": 2491665.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 1.0,
+          "holding_cost": 656125.3414822989,
+          "stockout_lost_revenue": 795870.5957121672,
+          "shipping_cost": 3400161.421710876,
+          "lost_units": 44666.0,
+          "ordered_units": 26517999.0,
+          "purchase_orders": 77145.0,
+          "total_modeled_cost": 4852157.3589053415,
+          "fill_rate_pct": 99.83152309743424,
+          "closing_on_hand_units": 957576.0,
+          "closing_in_transit_units": 2470918.0
+        },
+        {
+          "safety": 2.0,
+          "lot_scale": 1.25,
+          "holding_cost": 748616.5923168604,
+          "stockout_lost_revenue": 750523.6479448007,
+          "shipping_cost": 3330229.002207347,
+          "lost_units": 42100.0,
+          "ordered_units": 26668022.0,
+          "purchase_orders": 63807.0,
+          "total_modeled_cost": 4829369.242469008,
+          "fill_rate_pct": 99.84120186275874,
+          "closing_on_hand_units": 1133998.0,
+          "closing_in_transit_units": 2441953.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 0.6,
+          "holding_cost": 558846.6026466687,
+          "stockout_lost_revenue": 666195.4149339552,
+          "shipping_cost": 3623421.159502659,
+          "lost_units": 38664.0,
+          "ordered_units": 26333205.0,
+          "purchase_orders": 112665.0,
+          "total_modeled_cost": 4848463.177083283,
+          "fill_rate_pct": 99.85416220479105,
+          "closing_on_hand_units": 735313.0,
+          "closing_in_transit_units": 2502385.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 0.85,
+          "holding_cost": 638062.7506487499,
+          "stockout_lost_revenue": 642732.7791696097,
+          "shipping_cost": 3466355.0694144727,
+          "lost_units": 37160.0,
+          "ordered_units": 26499404.0,
+          "purchase_orders": 87158.0,
+          "total_modeled_cost": 4747150.599232832,
+          "fill_rate_pct": 99.85983518337564,
+          "closing_on_hand_units": 894437.0,
+          "closing_in_transit_units": 2507956.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 1.0,
+          "holding_cost": 692711.2872556126,
+          "stockout_lost_revenue": 632112.3516128167,
+          "shipping_cost": 3402999.7675715056,
+          "lost_units": 36326.0,
+          "ordered_units": 26597356.0,
+          "purchase_orders": 76182.0,
+          "total_modeled_cost": 4727823.406439935,
+          "fill_rate_pct": 99.86298097070247,
+          "closing_on_hand_units": 1010581.0,
+          "closing_in_transit_units": 2488930.0
+        },
+        {
+          "safety": 2.5,
+          "lot_scale": 1.25,
+          "holding_cost": 786449.2675162698,
+          "stockout_lost_revenue": 616060.3614951343,
+          "shipping_cost": 3335149.8380593886,
+          "lost_units": 35500.0,
+          "ordered_units": 26751764.0,
+          "purchase_orders": 63079.0,
+          "total_modeled_cost": 4737659.467070793,
+          "fill_rate_pct": 99.86609658261128,
+          "closing_on_hand_units": 1193604.0,
+          "closing_in_transit_units": 2459489.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 0.6,
+          "holding_cost": 594251.1886775905,
+          "stockout_lost_revenue": 580976.6497765804,
+          "shipping_cost": 3620142.2672658656,
+          "lost_units": 33926.0,
+          "ordered_units": 26397343.0,
+          "purchase_orders": 111025.0,
+          "total_modeled_cost": 4795370.105720037,
+          "fill_rate_pct": 99.87203359610339,
+          "closing_on_hand_units": 793806.0,
+          "closing_in_transit_units": 2503292.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 0.85,
+          "holding_cost": 674626.1196776186,
+          "stockout_lost_revenue": 575086.4084286137,
+          "shipping_cost": 3465799.9871300096,
+          "lost_units": 33508.0,
+          "ordered_units": 26566246.0,
+          "purchase_orders": 85939.0,
+          "total_modeled_cost": 4715512.515236242,
+          "fill_rate_pct": 99.87361026169404,
+          "closing_on_hand_units": 947668.0,
+          "closing_in_transit_units": 2517915.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 1.0,
+          "holding_cost": 729970.0743498602,
+          "stockout_lost_revenue": 571480.1163671579,
+          "shipping_cost": 3403395.4412648785,
+          "lost_units": 33270.0,
+          "ordered_units": 26661740.0,
+          "purchase_orders": 75165.0,
+          "total_modeled_cost": 4704845.631981896,
+          "fill_rate_pct": 99.87450798037965,
+          "closing_on_hand_units": 1066964.0,
+          "closing_in_transit_units": 2493875.0
+        },
+        {
+          "safety": 3.0,
+          "lot_scale": 1.25,
+          "holding_cost": 825060.252712924,
+          "stockout_lost_revenue": 563095.5308193893,
+          "shipping_cost": 3339368.557252514,
+          "lost_units": 32753.0,
+          "ordered_units": 26830067.0,
+          "purchase_orders": 62362.0,
+          "total_modeled_cost": 4727524.340784827,
+          "fill_rate_pct": 99.8764580667681,
+          "closing_on_hand_units": 1246131.0,
+          "closing_in_transit_units": 2482518.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 0.6,
+          "holding_cost": 667159.2282305453,
+          "stockout_lost_revenue": 537921.3202980305,
+          "shipping_cost": 3615790.1793848015,
+          "lost_units": 31538.0,
+          "ordered_units": 26525747.0,
+          "purchase_orders": 108214.0,
+          "total_modeled_cost": 4820870.727913378,
+          "fill_rate_pct": 99.88104095837731,
+          "closing_on_hand_units": 905986.0,
+          "closing_in_transit_units": 2517128.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 0.85,
+          "holding_cost": 750039.0956176639,
+          "stockout_lost_revenue": 537935.8777063648,
+          "shipping_cost": 3466685.4775148947,
+          "lost_units": 31548.0,
+          "ordered_units": 26694243.0,
+          "purchase_orders": 83926.0,
+          "total_modeled_cost": 4754660.450838923,
+          "fill_rate_pct": 99.8810032391048,
+          "closing_on_hand_units": 1060485.0,
+          "closing_in_transit_units": 2531135.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 1.0,
+          "holding_cost": 806962.5181090914,
+          "stockout_lost_revenue": 538181.4837930239,
+          "shipping_cost": 3408795.0729881832,
+          "lost_units": 31576.0,
+          "ordered_units": 26799179.0,
+          "purchase_orders": 73557.0,
+          "total_modeled_cost": 4753939.074890299,
+          "fill_rate_pct": 99.8808976251418,
+          "closing_on_hand_units": 1177298.0,
+          "closing_in_transit_units": 2519286.0
+        },
+        {
+          "safety": 4.0,
+          "lot_scale": 1.25,
+          "holding_cost": 904291.2437869648,
+          "stockout_lost_revenue": 537262.2105368057,
+          "shipping_cost": 3347223.7641784144,
+          "lost_units": 31509.0,
+          "ordered_units": 26963531.0,
+          "purchase_orders": 61108.0,
+          "total_modeled_cost": 4788777.218502184,
+          "fill_rate_pct": 99.88115034426758,
+          "closing_on_hand_units": 1377530.0,
+          "closing_in_transit_units": 2483339.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 0.6,
+          "holding_cost": 816528.552573253,
+          "stockout_lost_revenue": 533320.0935524268,
+          "shipping_cost": 3613790.728413336,
+          "lost_units": 31301.0,
+          "ordered_units": 26757551.0,
+          "purchase_orders": 103934.0,
+          "total_modeled_cost": 4963639.374539016,
+          "fill_rate_pct": 99.88193490513565,
+          "closing_on_hand_units": 1160394.0,
+          "closing_in_transit_units": 2494287.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 0.85,
+          "holding_cost": 904226.5045596184,
+          "stockout_lost_revenue": 533320.0935524268,
+          "shipping_cost": 3470807.3309071707,
+          "lost_units": 31301.0,
+          "ordered_units": 26915973.0,
+          "purchase_orders": 80789.0,
+          "total_modeled_cost": 4908353.929019216,
+          "fill_rate_pct": 99.88193490513565,
+          "closing_on_hand_units": 1315620.0,
+          "closing_in_transit_units": 2497483.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 1.0,
+          "holding_cost": 964388.8228052126,
+          "stockout_lost_revenue": 533320.0935524268,
+          "shipping_cost": 3420699.782301366,
+          "lost_units": 31301.0,
+          "ordered_units": 27054898.0,
+          "purchase_orders": 70983.0,
+          "total_modeled_cost": 4918408.698659005,
+          "fill_rate_pct": 99.88193490513565,
+          "closing_on_hand_units": 1438120.0,
+          "closing_in_transit_units": 2513908.0
+        },
+        {
+          "safety": 6.0,
+          "lot_scale": 1.25,
+          "holding_cost": 1066638.3762095142,
+          "stockout_lost_revenue": 533320.0935524268,
+          "shipping_cost": 3362940.138012008,
+          "lost_units": 31301.0,
+          "ordered_units": 27225432.0,
+          "purchase_orders": 59130.0,
+          "total_modeled_cost": 4962898.607773948,
+          "fill_rate_pct": 99.88193490513565,
+          "closing_on_hand_units": 1620030.0,
+          "closing_in_transit_units": 2502532.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 0.6,
+          "holding_cost": 969239.9276556293,
+          "stockout_lost_revenue": 533242.8950581534,
+          "shipping_cost": 3617394.4847354945,
+          "lost_units": 31298.0,
+          "ordered_units": 26976199.0,
+          "purchase_orders": 100816.0,
+          "total_modeled_cost": 5119877.3074492775,
+          "fill_rate_pct": 99.8819462209174,
+          "closing_on_hand_units": 1406157.0,
+          "closing_in_transit_units": 2467169.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 0.85,
+          "holding_cost": 1061695.3792026893,
+          "stockout_lost_revenue": 533242.8950581534,
+          "shipping_cost": 3482775.8901338815,
+          "lost_units": 31298.0,
+          "ordered_units": 27147981.0,
+          "purchase_orders": 78585.0,
+          "total_modeled_cost": 5077714.164394724,
+          "fill_rate_pct": 99.8819462209174,
+          "closing_on_hand_units": 1581424.0,
+          "closing_in_transit_units": 2463684.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 1.0,
+          "holding_cost": 1124787.1863962193,
+          "stockout_lost_revenue": 533242.8950581534,
+          "shipping_cost": 3433543.484060622,
+          "lost_units": 31298.0,
+          "ordered_units": 27281624.0,
+          "purchase_orders": 69037.0,
+          "total_modeled_cost": 5091573.565514995,
+          "fill_rate_pct": 99.8819462209174,
+          "closing_on_hand_units": 1705185.0,
+          "closing_in_transit_units": 2473566.0
+        },
+        {
+          "safety": 8.0,
+          "lot_scale": 1.25,
+          "holding_cost": 1231665.5680576323,
+          "stockout_lost_revenue": 533242.8950581534,
+          "shipping_cost": 3376459.6434083763,
+          "lost_units": 31298.0,
+          "ordered_units": 27442573.0,
+          "purchase_orders": 57494.0,
+          "total_modeled_cost": 5141368.106524162,
+          "fill_rate_pct": 99.8819462209174,
+          "closing_on_hand_units": 1883455.0,
+          "closing_in_transit_units": 2456245.0
+        }
+      ]
+    }
+  },
+  "inventory_test": {
+    "static": {
+      "holding_cost": 2511426.535021322,
+      "stockout_lost_revenue": 17339731.54283029,
+      "shipping_cost": 5167838.987359605,
+      "lost_units": 965369.0,
+      "ordered_units": 42946383.0,
+      "purchase_orders": 65572.0,
+      "total_modeled_cost": 25018997.065211214,
+      "fill_rate_pct": 97.72710427836093,
+      "closing_on_hand_units": 2448727.0,
+      "closing_in_transit_units": 2542403.0
+    },
+    "rolling_weekly": {
+      "holding_cost": 2687836.765008148,
+      "stockout_lost_revenue": 12522845.030905511,
+      "shipping_cost": 5238634.411002877,
+      "lost_units": 688620.0,
+      "ordered_units": 43580260.0,
+      "purchase_orders": 65571.0,
+      "total_modeled_cost": 20449316.206916537,
+      "fill_rate_pct": 98.37869099604907,
+      "closing_on_hand_units": 2750823.0,
+      "closing_in_transit_units": 2597435.0
+    },
+    "dynamic": {
+      "holding_cost": 1113649.8457255685,
+      "stockout_lost_revenue": 493322.5494771182,
+      "shipping_cost": 5407438.079100175,
+      "lost_units": 27627.0,
+      "ordered_units": 42582634.0,
+      "purchase_orders": 114697.0,
+      "total_modeled_cost": 7014410.474302862,
+      "fill_rate_pct": 99.93495410552677,
+      "closing_on_hand_units": 1094007.0,
+      "closing_in_transit_units": 2595632.0
+    }
+  },
+  "inventory_reduction_pct": {
+    "holding_cost": 55.656682359768354,
+    "stockout_lost_revenue": 97.154958551356,
+    "shipping_cost": -4.636349784244875,
+    "total_modeled_cost": 71.96366242811403
+  },
+  "targets": [
+    {
+      "measure": "Forecast series",
+      "target": 5000,
+      "observed": 5100,
+      "met": true
+    },
+    {
+      "measure": "30-day 1\u2212MAPE on high-volume series (%)",
+      "target": 92,
+      "observed": 93.57541978926172,
+      "met": true
+    },
+    {
+      "measure": "Holding cost reduction (%)",
+      "target": 15,
+      "observed": 55.656682359768354,
+      "met": true
+    },
+    {
+      "measure": "Stockout lost revenue reduction (%)",
+      "target": 10,
+      "observed": 97.154958551356,
+      "met": true
+    }
+  ],
+  "reduction_vs_rolling_weekly_pct": {
+    "holding_cost": 58.56705808091762,
+    "stockout_lost_revenue": 96.0606192262251,
+    "shipping_cost": -3.222283802487791,
+    "total_modeled_cost": 65.69855733400811
+  }
+}

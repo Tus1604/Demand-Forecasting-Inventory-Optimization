@@ -1,0 +1,5 @@
+measure,target,observed,met
+Forecast series,5000,5100.0,True
+30-day 1−MAPE on high-volume series (%),92,93.57541978926172,True
+Holding cost reduction (%),15,55.656682359768354,True
+Stockout lost revenue reduction (%),10,97.154958551356,True
