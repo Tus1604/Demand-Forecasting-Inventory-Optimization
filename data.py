@@ -95,6 +95,9 @@ def m5(archive: Path, skus: int, weather_file: Path | None = None):
             selected = []
             for chunk in pd.read_csv(handle, chunksize=250):
                 # Keep all stores represented and select a fixed panel by identity.
+                # The Nixtla mirror omits the Kaggle submission identifier.
+                if "id" not in chunk:
+                    chunk["id"] = chunk["item_id"].astype(str) + "_" + chunk["store_id"].astype(str)
                 chunk["_selection_key"] = pd.util.hash_pandas_object(chunk["id"], index=False)
                 selected.append(chunk.nsmallest(min(skus, len(chunk)), "_selection_key"))
                 if sum(len(frame) for frame in selected) >= skus * 2:
