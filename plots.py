@@ -1,4 +1,4 @@
-"""Render the forecast, reorder triggers, and inventory cost comparison."""
+"""Draw a forecast example and compare the three inventory policies."""
 
 import matplotlib
 matplotlib.use("Agg")
@@ -6,46 +6,56 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def plots(out, panel, high, start, actual, predicted, traces, result):
-    sku = high[len(high) // 2]
-    dates = panel.dates[start:start + len(predicted)]
-    orders, _, balance, _ = traces["dynamic"]
-    colors = ["#166E75", "#DB673D", "#656CA5"]
-    fig, (demand_ax, stock_ax) = plt.subplots(2, 1, figsize=(11, 7), sharex=True,
-                                              layout="constrained")
-    fig.suptitle(f"Demand forecast and reorder decisions · {panel.ids[sku]}", fontsize=16,
-                 fontweight="bold")
-    demand_ax.plot(dates, actual[:30, sku], color="#252B3F", label="Actual demand")
-    demand_ax.plot(dates, predicted[:, sku], color=colors[0], linestyle="--", label="Forecast")
-    demand_ax.set_ylabel("Units per day")
-    demand_ax.legend(frameon=False, ncols=2)
-    stock_ax.plot(dates, balance[:30, sku], color=colors[2], label="End-of-day stock")
-    order_days = np.flatnonzero(orders[:30, sku])
-    stock_ax.vlines(dates[order_days], 0, orders[order_days, sku], colors=colors[1],
-                    linewidth=3, label="Reorder quantity")
-    stock_ax.set_ylabel("Units")
-    stock_ax.legend(frameon=False, ncols=2)
-    for axis in (demand_ax, stock_ax):
-        axis.spines[["top", "right"]].set_visible(False)
-        axis.grid(axis="y", alpha=.18)
-    fig.savefig(out / "forecast_and_reorders.png", dpi=155)
-    plt.close(fig)
+def plot_forecast(output, sku_id, dates, actual, forecast, stock, orders):
+    figure, axes = plt.subplots(2, 1, figsize=(11, 7), sharex=True, layout="constrained")
+    demand_chart, stock_chart = axes
+    figure.suptitle(f"Demand forecast and reorder decisions · {sku_id}",
+                    fontsize=16, fontweight="bold")
 
-    fig, axis = plt.subplots(figsize=(10, 4.8), layout="constrained")
-    keys = ["holding_cost", "stockout_lost_revenue", "shipping_cost"]
-    labels = ["Holding", "Stockout lost revenue", "Shipping"]
-    positions = np.arange(len(labels))
-    for offset, policy, label, color in [(-0.24, "static", "Static weekly", "#A1A8BA"),
-                                         (0.00, "rolling_weekly", "Rolling weekly", colors[2]),
-                                         (0.24, "dynamic", "Forecast-driven", colors[0])]:
-        values = [result["inventory_test"][policy][key] / 1000 for key in keys]
-        axis.bar(positions + offset, values, width=.22, label=label, color=color)
-    axis.set_xticks(positions, labels)
-    axis.set_ylabel("Scenario dollars (thousands)")
-    axis.set_title("Inventory costs over the 90-day holdout", loc="left", weight="bold")
-    axis.spines[["top", "right"]].set_visible(False)
-    axis.grid(axis="y", alpha=.18)
-    axis.set_axisbelow(True)
-    axis.legend(frameon=False)
-    fig.savefig(out / "inventory_costs.png", dpi=155)
-    plt.close(fig)
+    demand_chart.plot(dates, actual, color="#252B3F", label="Actual demand")
+    demand_chart.plot(dates, forecast, "--", color="#166E75", label="Forecast")
+    demand_chart.set_ylabel("Units per day")
+    demand_chart.legend(frameon=False, ncols=2)
+
+    stock_chart.plot(dates, stock, color="#656CA5", label="End-of-day stock")
+    order_days = orders > 0
+    stock_chart.vlines(dates[order_days], 0, orders[order_days],
+                       color="#DB673D", linewidth=3, label="Reorder quantity")
+    stock_chart.set_ylabel("Units")
+    stock_chart.legend(frameon=False, ncols=2)
+
+    for chart in axes:
+        chart.spines[["top", "right"]].set_visible(False)
+        chart.grid(axis="y", alpha=0.18)
+
+    figure.savefig(output / "forecast_and_reorders.png", dpi=155)
+    plt.close(figure)
+
+
+def plot_inventory_costs(output, inventory_results):
+    figure, chart = plt.subplots(figsize=(10, 4.8), layout="constrained")
+    cost_keys = ["holding_cost", "stockout_lost_revenue", "shipping_cost"]
+    cost_labels = ["Holding", "Stockout lost revenue", "Shipping"]
+    positions = np.arange(len(cost_labels))
+    policies = [
+        ("static", "Static weekly", "#A1A8BA"),
+        ("rolling_weekly", "Rolling weekly", "#656CA5"),
+        ("dynamic", "Forecast-driven", "#166E75"),
+    ]
+
+    for index, (policy, label, color) in enumerate(policies):
+        offset = (index - 1) * 0.24
+        values = []
+        for key in cost_keys:
+            values.append(inventory_results[policy][key] / 1000)
+        chart.bar(positions + offset, values, width=0.22, label=label, color=color)
+
+    chart.set_xticks(positions, cost_labels)
+    chart.set_ylabel("Scenario dollars (thousands)")
+    chart.set_title("Inventory costs over the 90-day holdout", loc="left", weight="bold")
+    chart.spines[["top", "right"]].set_visible(False)
+    chart.grid(axis="y", alpha=0.18)
+    chart.set_axisbelow(True)
+    chart.legend(frameon=False)
+    figure.savefig(output / "inventory_costs.png", dpi=155)
+    plt.close(figure)

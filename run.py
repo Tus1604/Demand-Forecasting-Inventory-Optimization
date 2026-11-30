@@ -1,37 +1,20 @@
-"""Run the benchmark, simulate reorder decisions, and export inspectable results."""
+"""Run a demand forecast, test inventory policies and save the results."""
 
 import argparse
-import json
 import os
 from pathlib import Path
 
+# Set these before importing packages that use multiple CPU threads.
 os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
 os.environ.setdefault("MPLCONFIGDIR", str(Path(os.getenv("TMPDIR", "/tmp")) / "demand-forecasting-mpl"))
 
 import numpy as np
-import pandas as pd
 
-from data import load_panel
+from data import load_data
 from forecasting import fit_models, forecast, metrics, pilot_forecast
-from inventory import cost_scenario, reductions, simulate, tune_policy
-from plots import plots
-
-
-def rolling_forecasts(panel, start, stop, model_name, models):
-    lookahead = 18  # Longest lookahead needed by a lead time plus order coverage.
-    refresh = 30
-    result = []
-    for cut in range(start, stop, refresh):
-        block = forecast(panel, cut, refresh + lookahead, models)[model_name]
-        # Use one monthly forecast vintage until it is time to issue the next one.
-        for offset in range(min(refresh, stop - cut)):
-            result.append(block[offset:offset + lookahead])
-    return np.stack(result).astype(np.float32)
-
-
-def dates_for(panel, start, stop):
-    return [str(panel.dates[start].date()), str(panel.dates[stop - 1].date())]
+from inventory import POLICIES, cost_scenario, reductions, simulate, tune_policy
+from reports import save_results, target_checks
 
 
 def parse_args():
@@ -43,6 +26,7 @@ def parse_args():
     parser.add_argument("--m5-zip", type=Path)
     parser.add_argument("--weather-csv", type=Path)
     args = parser.parse_args()
+
     if args.skus < 10:
         parser.error("--skus must be at least 10")
     if args.mode == "full":
@@ -50,123 +34,174 @@ def parse_args():
             import prophet
             import xgboost
         except (ImportError, OSError) as error:
-            parser.error(f"Full mode requires importable XGBoost and Prophet: {error}")
+            parser.error(f"Full mode needs XGBoost and Prophet. Install requirements-full.txt. {error}")
     return args
 
 
-def run(args):
-    panel = load_panel(args)
-    n_days, n_skus = panel.sales.shape
-    validation_start = n_days - 150
-    test_start = n_days - 90
-    test = panel.sales[test_start:]
-    prior_volume = panel.sales[validation_start - 90:validation_start].mean(axis=0)
-    ordered = np.argsort(-prior_volume, kind="stable")
-    high = ordered[:int(np.ceil(n_skus * 0.20))]
-    pilot = ordered[np.linspace(0, n_skus - 1, min(12, n_skus), dtype=int)]
+def choose_model(data, start, high_volume, models):
+    """Pick the model with the lowest high-volume MAPE on validation."""
+    predictions = forecast(data, start, 30, models)
+    actual = data.sales[start:start + 30, high_volume]
+    scores = {}
+    best_model = None
+    lowest_error = float("inf")
 
-    print(f"Training candidate models on {validation_start} days across {n_skus:,} series", flush=True)
-    models = fit_models(panel, validation_start, 48, args.mode, args.seed)
-    validation_predictions = forecast(panel, validation_start, 30, models)
-    validation_actual = panel.sales[validation_start:validation_start + 30]
-    validation_metrics = {name: metrics(validation_actual[:, high], values[:, high])
-                          for name, values in validation_predictions.items()}
-    chosen = min(validation_metrics, key=lambda name: (
-        validation_metrics[name]["mape_pct_positive_actuals"]
-        if validation_metrics[name]["mape_pct_positive_actuals"] is not None else np.inf
-    ))
-    costs = cost_scenario(n_skus, args.seed)
-    validation_forecasts = rolling_forecasts(panel, validation_start, test_start, chosen, models)
-    tuning = {}
-    for policy in ("static", "rolling_weekly", "dynamic"):
-        best, evaluated = tune_policy(panel.sales[validation_start:test_start],
-                                     validation_forecasts, panel.sales[:validation_start], costs, policy)
-        tuning[policy] = {"selected": best, "grid": evaluated}
-    del validation_forecasts
+    for name, predicted in predictions.items():
+        score = metrics(actual, predicted[:, high_volume])
+        scores[name] = score
+        error = score["mape_pct_positive_actuals"]
+        if best_model is None:
+            best_model = name
+        if error is not None and error < lowest_error:
+            best_model = name
+            lowest_error = error
 
-    print(f"Refitting the global models and comparing the pilot. Selected {chosen}.", flush=True)
-    models = fit_models(panel, test_start, 48, args.mode, args.seed)
-    test_predictions = forecast(panel, test_start, 30, models)
-    test_scores = {name: {
-        str(h): {"all_series": metrics(test[:h], values[:h]),
-                 "high_volume": metrics(test[:h, high], values[:h, high])}
-        for h in (14, 30)
-    } for name, values in test_predictions.items()}
-    pilot_predictions = {name: values[:, pilot] for name, values in test_predictions.items()}
-    pilot_predictions.update(pilot_forecast(panel, test_start, 30, pilot, args.mode))
-    pilot_scores = {name: {str(h): metrics(test[:h, pilot], values[:h]) for h in (14, 30)}
-                    for name, values in pilot_predictions.items()}
+    return best_model, scores
+
+
+def evaluate_test(data, start, high_volume, sample_skus, models, mode):
+    actual = data.sales[start:start + 30]
+    predictions = forecast(data, start, 30, models)
+    panel_scores = {}
+
+    for name, predicted in predictions.items():
+        panel_scores[name] = {}
+        for days in (14, 30):
+            panel_scores[name][str(days)] = {
+                "all_series": metrics(actual[:days], predicted[:days]),
+                "high_volume": metrics(actual[:days, high_volume], predicted[:days, high_volume]),
+            }
+
+    sample_predictions = pilot_forecast(data, start, 30, sample_skus, mode)
+    for name, predicted in predictions.items():
+        sample_predictions[name] = predicted[:, sample_skus]
+
+    sample_scores = {}
+    for name, predicted in sample_predictions.items():
+        sample_scores[name] = {}
+        for days in (14, 30):
+            sample_scores[name][str(days)] = metrics(actual[:days, sample_skus], predicted[:days])
+
+    return predictions, panel_scores, sample_scores
+
+
+def daily_forecasts(data, start, end, model_name, models):
+    """Refresh each month and give the simulator an 18-day view every day."""
+    refresh_days = 30
+    lookahead = 18  # Maximum lead time (8 days) plus maximum order coverage (10).
+    forecasts = []
+    for month_start in range(start, end, refresh_days):
+        month = forecast(data, month_start, refresh_days + lookahead, models)[model_name]
+        days_to_use = min(refresh_days, end - month_start)
+        for offset in range(days_to_use):
+            forecasts.append(month[offset:offset + lookahead])
+    return np.array(forecasts, dtype=np.float32)
+
+
+def validate_inventory(data, start, end, model_name, models, costs):
+    forecasts = daily_forecasts(data, start, end, model_name, models)
+    actual = data.sales[start:end]
+    history = data.sales[:start]
+    settings = {}
+    for policy in POLICIES:
+        best, candidates = tune_policy(actual, forecasts, history, costs, policy)
+        settings[policy] = {"selected": best, "grid": candidates}
+    return settings
+
+
+def test_inventory(data, start, model_name, models, costs, settings):
+    actual = data.sales[start:]
+    history = data.sales[:start]
+    forecasts = daily_forecasts(data, start, len(data.sales), model_name, models)
+
+    results = {}
+    for policy in POLICIES:
+        chosen = settings[policy]["selected"]
+        safety = chosen["safety"]
+        lot_scale = chosen["lot_scale"]
+        # Save SKU-level activity for the forecast-driven policy used in the report.
+        if policy == "dynamic":
+            results[policy], activity = simulate(
+                actual, forecasts, history, costs, policy, safety, lot_scale, export=True,
+            )
+        else:
+            results[policy] = simulate(actual, forecasts, history, costs, policy, safety, lot_scale)
+    return results, activity
+
+
+def date_range(data, first, stop):
+    first_day = data.dates[first].date()
+    last_day = data.dates[stop - 1].date()
+    return [str(first_day), str(last_day)]
+
+
+def main(args):
+    data = load_data(args)
+    num_days, num_skus = data.sales.shape
+    validation_start = num_days - 150
+    test_start = num_days - 90
+
+    # Choose which SKUs to score before looking at validation or test demand.
+    earlier_sales = data.sales[validation_start - 90:validation_start]
+    ranked_skus = np.argsort(-earlier_sales.mean(axis=0), kind="stable")
+    high_volume = ranked_skus[:int(np.ceil(num_skus * 0.20))]
+    sample_ranks = np.linspace(0, num_skus - 1, min(12, num_skus), dtype=int)
+    sample_skus = ranked_skus[sample_ranks]
+    costs = cost_scenario(num_skus, args.seed)
+
+    print(f"Training candidate models on {validation_start} days across {num_skus:,} series", flush=True)
+    models = fit_models(data, validation_start, 48, args.mode, args.seed)
+    model_name, validation_scores = choose_model(data, validation_start, high_volume, models)
+    settings = validate_inventory(data, validation_start, test_start, model_name, models, costs)
+
+    print(f"Refitting the models and comparing the pilot. Selected {model_name}.", flush=True)
+    models = fit_models(data, test_start, 48, args.mode, args.seed)
+    predictions, test_scores, sample_scores = evaluate_test(
+        data, test_start, high_volume, sample_skus, models, args.mode,
+    )
 
     print("Running inventory policies on the same held-out demand.", flush=True)
-    test_forecasts = rolling_forecasts(panel, test_start, n_days, chosen, models)
-    simulation, traces = {}, {}
-    for policy, details in tuning.items():
-        best = details["selected"]
-        if policy == "rolling_weekly":
-            simulation[policy] = simulate(
-                test, test_forecasts, panel.sales[:test_start], costs, policy,
-                best["safety"], best["lot_scale"],
-            )
-            continue
-        simulation[policy], traces[policy] = simulate(
-            test, test_forecasts, panel.sales[:test_start], costs, policy,
-            best["safety"], best["lot_scale"], export=True,
-        )
-    improvements = reductions(simulation["static"], simulation["dynamic"])
-    score = test_scores[chosen]["30"]["high_volume"]["one_minus_mape_pct"]
-    targets = [
-        {"measure": "Forecast series", "target": 5000, "observed": n_skus},
-        {"measure": "30-day 1−MAPE on high-volume series (%)", "target": 92, "observed": score},
-        {"measure": "Holding cost reduction (%)", "target": 15, "observed": improvements["holding_cost"]},
-        {"measure": "Stockout lost revenue reduction (%)", "target": 10,
-         "observed": improvements["stockout_lost_revenue"]},
-    ]
-    for row in targets:
-        row["met"] = row["observed"] is not None and row["observed"] >= row["target"]
-    result = {
-        "data": panel.label, "mode": args.mode, "seed": args.seed,
-        "series": n_skus, "days": n_days, "training_days_at_final_fit": test_start,
-        "training_dates": dates_for(panel, 0, test_start),
-        "validation_dates": dates_for(panel, validation_start, test_start),
-        "forecast_test_dates": dates_for(panel, test_start, test_start + 30),
-        "simulation_test_dates": dates_for(panel, test_start, n_days),
-        "weather_input": "past-only regional temperature climatology" if panel.weather is not None else None,
-        "selection": {"model": chosen, "metric": "30-day high-volume MAPE, positive actuals",
-                      "validation_scores": validation_metrics, "high_volume_series": len(high),
-                      "high_volume_definition": "top 20% by mean sales over 90 days before validation",
-                      "pilot_series": panel.ids[pilot].tolist()},
-        "forecast_test": test_scores, "pilot_forecast_test": pilot_scores,
-        "costs_assumed": True, "inventory_validation": tuning, "inventory_test": simulation,
-        "inventory_reduction_pct": improvements, "targets": targets,
-        "reduction_vs_rolling_weekly_pct": reductions(simulation["rolling_weekly"], simulation["dynamic"]),
+    inventory, activity = test_inventory(data, test_start, model_name, models, costs, settings)
+    savings = reductions(inventory["static"], inventory["dynamic"])
+    forecast_score = test_scores[model_name]["30"]["high_volume"]["one_minus_mape_pct"]
+    weather_input = None
+    if data.weather is not None:
+        weather_input = "past-only regional temperature climatology"
+
+    report = {
+        "data": data.label,
+        "mode": args.mode,
+        "seed": args.seed,
+        "series": num_skus,
+        "days": num_days,
+        "training_days_at_final_fit": test_start,
+        "training_dates": date_range(data, 0, test_start),
+        "validation_dates": date_range(data, validation_start, test_start),
+        "forecast_test_dates": date_range(data, test_start, test_start + 30),
+        "simulation_test_dates": date_range(data, test_start, num_days),
+        "weather_input": weather_input,
+        "selection": {
+            "model": model_name,
+            "metric": "30-day high-volume MAPE, positive actuals",
+            "validation_scores": validation_scores,
+            "high_volume_series": len(high_volume),
+            "high_volume_definition": "top 20% by mean sales over 90 days before validation",
+            "pilot_series": data.ids[sample_skus].tolist(),
+        },
+        "forecast_test": test_scores,
+        "pilot_forecast_test": sample_scores,
+        "costs_assumed": True,
+        "inventory_validation": settings,
+        "inventory_test": inventory,
+        "inventory_reduction_pct": savings,
+        "targets": target_checks(num_skus, forecast_score, savings),
+        "reduction_vs_rolling_weekly_pct": reductions(inventory["rolling_weekly"], inventory["dynamic"]),
     }
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "metrics.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    pd.DataFrame(targets).to_csv(args.out / "targets.csv", index=False)
-    n_forecast = 30
-    frame = pd.DataFrame({
-        "date": np.repeat(panel.dates[test_start:test_start + n_forecast], n_skus),
-        "sku": np.tile(panel.ids, n_forecast), "actual_units": test[:n_forecast].ravel(),
-        "forecast_units": test_predictions[chosen].ravel(),
-        "high_volume": np.tile(np.isin(np.arange(n_skus), high), n_forecast),
-    })
-    frame.to_csv(args.out / "forecasts.csv.gz", index=False, float_format="%.4f")
-    orders, arrivals, balance, unmet = traces["dynamic"]
-    days, indices = np.nonzero(orders > 0)
-    dates = panel.dates[test_start:n_days]
-    pd.DataFrame({
-        "sku": panel.ids[indices], "order_date": dates[days],
-        "expected_arrival": panel.dates[test_start + days + costs.lead[indices]],
-        "lead_time_days": costs.lead[indices], "order_qty": orders[days, indices].astype(int),
-    }).to_csv(args.out / "reorder_plan.csv.gz", index=False)
-    pd.DataFrame({
-        "date": dates, "actual_demand_units": test.sum(axis=1),
-        "incoming_units": arrivals.sum(axis=1), "on_hand_units": balance.sum(axis=1),
-        "stockout_units": unmet.sum(axis=1), "ordered_units": orders.sum(axis=1),
-    }).to_csv(args.out / "inventory_daily.csv", index=False)
-    plots(args.out, panel, high, test_start, test, test_predictions[chosen], traces, result)
-    print(pd.DataFrame(targets).to_string(index=False), flush=True)
+    save_results(
+        args.out, data, test_start, high_volume, predictions[model_name],
+        costs["lead_days"], activity, report,
+    )
 
 
 if __name__ == "__main__":
-    run(parse_args())
+    main(parse_args())

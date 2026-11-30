@@ -66,6 +66,19 @@ The forecast-driven policy cut holding cost by **58.57%** and stockout lost reve
 
 A second full-panel run with `--seed 43` gave **93.45%** on the 30-day high-volume score, **55.14%** lower holding cost and **96.98%** lower stockout lost revenue versus the fixed weekly policy. Re-run with `python run.py --seed 43 --out outputs-seed43`.
 
+## Project files
+
+Start with [run.py](run.py). The `main()` function follows the project in order, from loading data to saving results.
+
+| File | What it does |
+|---|---|
+| [data.py](data.py) | Generates sample demand or loads M5 sales, calendar and weather |
+| [forecasting.py](forecasting.py) | Builds forecasting features, fits the models and calculates error |
+| [inventory.py](inventory.py) | Simulates daily stock, incoming deliveries and reorder decisions |
+| [reports.py](reports.py) | Writes the metrics, forecasts and reorder CSVs |
+| [plots.py](plots.py) | Draws the forecast and inventory cost charts |
+| [benchmark/](benchmark/) | Contains example results from the local run |
+
 ## How the pipeline works
 
 1. **Create the input panel.** Generate 1,160 days of demand with product segments, four regional temperature series, known holiday dates, different weekly patterns and demand noise. The final model training history spans 1,070 days.

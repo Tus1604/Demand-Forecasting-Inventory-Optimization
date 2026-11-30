@@ -1,6 +1,5 @@
-"""Generate a reproducible scenario or read the M5 public retail panel."""
+"""Load the sales history and the information available for each forecast date."""
 
-from dataclasses import dataclass
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -9,59 +8,79 @@ import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 
 
-@dataclass
-class Panel:
-    sales: np.ndarray
-    dates: pd.DatetimeIndex
-    ids: np.ndarray
-    segment: np.ndarray
-    region: np.ndarray
-    holiday: np.ndarray
-    weather: np.ndarray | None
-    label: str
+class SalesData:
+    """Sales are stored in a table with one row per day and one column per SKU."""
 
-    def calendar(self, days, cut):
-        dates = self.dates[days]
-        year_phase = 2 * np.pi * (dates.dayofyear.to_numpy() - 1) / 365.25
-        dow = dates.dayofweek.to_numpy()
-        features = [np.sin(year_phase), np.cos(year_phase), self.holiday[days]]
-        features.extend((dow == day).astype(float) for day in range(6))
-        result = np.broadcast_to(
-            np.column_stack(features)[:, None, :],
-            (len(days), len(self.ids), len(features)),
-        )
-        if self.weather is None:
-            return result
+    def __init__(self, sales, dates, ids, segment, region, holiday, weather, label):
+        self.sales = sales
+        self.dates = dates
+        self.ids = ids
+        self.segment = segment
+        self.region = region
+        self.holiday = holiday
+        self.weather = weather
+        self.label = label
 
-        # Estimate normal temperatures using observations before the forecast origin.
-        historical_doy = self.dates[:cut].dayofyear.to_numpy()
-        target_doy = dates.dayofyear.to_numpy()
-        distance = np.abs(target_doy[:, None] - historical_doy[None, :])
-        same_season = (np.minimum(distance, 366 - distance) <= 7).astype(float)
-        normal_temperature = (same_season @ self.weather[:cut]) / same_season.sum(axis=1)[:, None]
-        temperature = normal_temperature[:, self.region]
-        return np.concatenate((result, temperature[:, :, None] / 30), axis=2)
+
+def typical_temperature(data, future_dates, forecast_start):
+    """Estimate temperatures from nearby days of the year in the known history."""
+    past_days = data.dates[:forecast_start].dayofyear.to_numpy()
+    future_days = future_dates.dayofyear.to_numpy()
+
+    # Compare every forecast date with every known date. Wrap around New Year.
+    distance = np.abs(future_days[:, None] - past_days[None, :])
+    distance = np.minimum(distance, 366 - distance)
+    nearby = (distance <= 7).astype(float)
+
+    temperature_sum = np.dot(nearby, data.weather[:forecast_start])
+    number_of_days = nearby.sum(axis=1)
+    return temperature_sum / number_of_days[:, None]
+
+
+def calendar_features(data, forecast_days, forecast_start):
+    dates = data.dates[forecast_days]
+    day_of_year = dates.dayofyear.to_numpy()
+    weekday = dates.dayofweek.to_numpy()
+
+    # Sine and cosine let the model see the start and end of a year as neighbors.
+    angle = 2 * np.pi * (day_of_year - 1) / 365.25
+    columns = [np.sin(angle), np.cos(angle), data.holiday[forecast_days]]
+    for day in range(6):
+        columns.append((weekday == day).astype(float))
+
+    # Every SKU shares the same calendar. Temperatures depend on its region.
+    one_calendar = np.column_stack(columns)
+    calendar_by_sku = np.repeat(one_calendar[:, None, :], len(data.ids), axis=1)
+    if data.weather is None:
+        return calendar_by_sku
+
+    regional_temperature = typical_temperature(data, dates, forecast_start)
+    sku_temperature = regional_temperature[:, data.region] / 30
+    return np.concatenate([calendar_by_sku, sku_temperature[:, :, None]], axis=2)
 
 
 def synthetic(skus=5100, seed=42):
-    rng = np.random.default_rng(seed)
-    n_days = 1160
-    dates = pd.date_range("2022-01-01", periods=n_days + 60)
-    dated_holidays = USFederalHolidayCalendar().holidays(dates[0], dates[-1])
-    holiday = dates.isin(dated_holidays).astype(np.float32)
-    segment = np.arange(skus) % 5
-    region = rng.integers(0, 4, size=skus)
-    base = np.clip(rng.lognormal(3.8, 1.1, skus), 2, 550)
-    market_day = np.arange(n_days)[:, None]
-    annual = 2 * np.pi * (dates.dayofyear.to_numpy() - 1) / 365.25
-    temp_normal = (
-        np.array([16, 19, 10, 23])[None, :]
-        - np.cos(annual - 0.35)[:, None] * [9, 14, 15, 7]
-    )
-    weather = temp_normal + rng.normal(0, 1.8, temp_normal.shape)
-    weather_effect = ((weather[:n_days, region] - 17) / 20) * np.array(
-        [0.20, -0.19, 0.10, -0.05, 0.08]
-    )[segment]
+    """Generate daily unit sales with weekly, annual, holiday and weather effects."""
+    random = np.random.default_rng(seed)
+    num_days = 1160
+    dates = pd.date_range("2022-01-01", periods=num_days + 60)
+    holidays = USFederalHolidayCalendar().holidays(dates[0], dates[-1])
+    is_holiday = dates.isin(holidays).astype(np.float32)
+
+    segments = np.arange(skus) % 5
+    regions = random.integers(0, 4, size=skus)
+    typical_sales = np.clip(random.lognormal(3.8, 1.1, skus), 2, 550)
+
+    angle = 2 * np.pi * (dates.dayofyear.to_numpy() - 1) / 365.25
+    average_temp = np.array([16, 19, 10, 23])
+    seasonal_temp_change = np.array([9, 14, 15, 7])
+    normal_temp = average_temp - np.cos(angle - 0.35)[:, None] * seasonal_temp_change
+    weather = normal_temp + random.normal(0, 1.8, normal_temp.shape)
+    weather_sensitivity = np.array([0.20, -0.19, 0.10, -0.05, 0.08])
+    weather_effect = (weather[:num_days, regions] - 17) / 20
+    weather_effect *= weather_sensitivity[segments]
+
+    # Rows are product segments, columns are weekdays from Monday through Sunday.
     weekly_pattern = np.array([
         [0.91, 0.93, 0.96, 0.98, 1.06, 1.16, 1.13],
         [1.12, 1.09, 1.01, 0.98, 0.95, 0.92, 0.93],
@@ -69,59 +88,88 @@ def synthetic(skus=5100, seed=42):
         [1.00, 1.01, 1.02, 0.98, 0.93, 1.02, 1.04],
         [0.93, 0.94, 0.96, 0.99, 1.02, 1.11, 1.15],
     ])
-    weekday = dates[:n_days].dayofweek.to_numpy()
-    weekly = weekly_pattern[segment[None, :], weekday[:, None]]
-    season = np.sin(annual[:n_days, None] + np.array([0.6, 1.8, -0.8, 0.1, 2.6])[segment])
-    holiday_effect = holiday[:n_days, None] * np.array([0.24, 0.12, 0.29, -0.17, 0.18])[segment]
-    trend = rng.uniform(-0.00018, 0.00035, skus) * market_day
-    noise = rng.normal(0, 0.025, (n_days, skus))
-    level = base * weekly * (1 + weather_effect + holiday_effect + 0.20 * season + trend + noise)
-    demand = rng.poisson(np.maximum(level, 0.1)).astype(np.float32)
-    ids = np.array([f"SKU-{i + 1:05d}" for i in range(skus)])
-    return Panel(demand, dates, ids, segment, region, holiday, weather,
-                 f"generated retail scenario, seed {seed}")
+    weekdays = dates[:num_days].dayofweek.to_numpy()
+    weekly = weekly_pattern[segments[None, :], weekdays[:, None]]
+    peak_season = np.array([0.6, 1.8, -0.8, 0.1, 2.6])
+    season = np.sin(angle[:num_days, None] + peak_season[segments])
+    holiday_uplift = np.array([0.24, 0.12, 0.29, -0.17, 0.18])
+    holiday_effect = is_holiday[:num_days, None] * holiday_uplift[segments]
+
+    trend_per_day = random.uniform(-0.00018, 0.00035, skus)
+    trend = np.arange(num_days)[:, None] * trend_per_day
+    noise = random.normal(0, 0.025, (num_days, skus))
+    expected_sales = typical_sales * weekly * (
+        1 + weather_effect + holiday_effect + 0.20 * season + trend + noise
+    )
+    sales = random.poisson(np.maximum(expected_sales, 0.1)).astype(np.float32)
+    ids = np.array([f"SKU-{number:05d}" for number in range(1, skus + 1)])
+
+    return SalesData(sales, dates, ids, segments, regions, is_holiday, weather,
+                     f"generated retail scenario, seed {seed}")
 
 
-def m5(archive: Path, skus: int, weather_file: Path | None = None):
+def sample_m5_rows(sales_file, skus):
+    # Process chunks so we do not need to load the entire wide CSV into memory.
+    batches = []
+    rows_kept = 0
+    for chunk in pd.read_csv(sales_file, chunksize=250):
+        if "id" not in chunk:
+            # The Nixtla copy does not have Kaggle's submission ID column.
+            chunk["id"] = chunk["item_id"].astype(str) + "_" + chunk["store_id"].astype(str)
+
+        # A stable hash samples across the full file instead of taking the first SKUs.
+        chunk["selection_key"] = pd.util.hash_pandas_object(chunk["id"], index=False)
+        batch = chunk.nsmallest(skus, "selection_key")
+        batches.append(batch)
+        rows_kept += len(batch)
+        if rows_kept >= skus * 2:
+            batches = [pd.concat(batches).nsmallest(skus, "selection_key")]
+            rows_kept = len(batches[0])
+
+    return pd.concat(batches).nsmallest(skus, "selection_key")
+
+
+def m5(archive, skus, weather_file=None):
     with ZipFile(archive) as bundle:
-        members = {Path(name).name: name for name in bundle.namelist()}
-        if "sales_train_evaluation.csv" not in members and "sales_train_validation.csv" not in members:
+        members = {}
+        for name in bundle.namelist():
+            members[Path(name).name] = name
+
+        if "sales_train_evaluation.csv" in members:
+            sales_name = "sales_train_evaluation.csv"
+        elif "sales_train_validation.csv" in members:
+            sales_name = "sales_train_validation.csv"
+        else:
             raise ValueError("The M5 ZIP must contain sales_train_evaluation.csv or sales_train_validation.csv")
-        sales_file = next(name for name in ("sales_train_evaluation.csv", "sales_train_validation.csv")
-                          if name in members)
-        with bundle.open(members["calendar.csv"]) as handle:
-            calendar = pd.read_csv(handle, parse_dates=["date"])
-        with bundle.open(members[sales_file]) as handle:
-            selected = []
-            for chunk in pd.read_csv(handle, chunksize=250):
-                # Keep all stores represented and select a fixed panel by identity.
-                # The Nixtla mirror omits the Kaggle submission identifier.
-                if "id" not in chunk:
-                    chunk["id"] = chunk["item_id"].astype(str) + "_" + chunk["store_id"].astype(str)
-                chunk["_selection_key"] = pd.util.hash_pandas_object(chunk["id"], index=False)
-                selected.append(chunk.nsmallest(min(skus, len(chunk)), "_selection_key"))
-                if sum(len(frame) for frame in selected) >= skus * 2:
-                    selected = [pd.concat(selected).nsmallest(skus, "_selection_key")]
-            sales = pd.concat(selected).nsmallest(skus, "_selection_key")
-    demand = sales.filter(regex=r"^d_\d+$").to_numpy(dtype=np.float32).T
+
+        with bundle.open(members["calendar.csv"]) as file:
+            calendar = pd.read_csv(file, parse_dates=["date"])
+        with bundle.open(members[sales_name]) as file:
+            sales = sample_m5_rows(file, skus)
+
+    # M5 stores days in columns. Transpose to match the simulator's layout.
+    sales_columns = sales.filter(regex=r"^d_\d+$")
+    demand = sales_columns.to_numpy(dtype=np.float32).T
     dates = pd.DatetimeIndex(calendar["date"])
-    holiday = calendar["event_type_1"].isin(["National", "Religious"]).to_numpy()
-    region, states = pd.factorize(sales["state_id"], sort=True)
+    is_holiday = calendar["event_type_1"].isin(["National", "Religious"]).to_numpy()
+    regions, states = pd.factorize(sales["state_id"], sort=True)
+    segments, _ = pd.factorize(sales["dept_id"], sort=True)
+
     weather = None
     if weather_file:
         observations = pd.read_csv(weather_file, parse_dates=["date"])
-        weather = observations.pivot(index="date", columns="region", values="temperature_c")
-        weather = weather.reindex(index=dates, columns=states).to_numpy()
+        by_state = observations.pivot(index="date", columns="region", values="temperature_c")
+        weather = by_state.reindex(index=dates, columns=states).to_numpy()
         if not np.isfinite(weather[:len(demand)]).all():
             raise ValueError("Weather CSV needs a finite reading for every sales date and selected state")
-    segment = pd.factorize(sales["dept_id"], sort=True)[0]
-    return Panel(demand, dates, sales["id"].to_numpy(), segment, region, holiday, weather,
-                 f"M5 observed retail unit sales, {sales_file}, item-store series")
+
+    return SalesData(demand, dates, sales["id"].to_numpy(), segments, regions, is_holiday,
+                     weather, f"M5 observed retail unit sales, {sales_name}, item-store series")
 
 
-def load_panel(args):
+def load_data(args):
     if args.m5_zip:
         return m5(args.m5_zip, args.skus, args.weather_csv)
     if args.weather_csv:
-        raise ValueError("--weather-csv is for --m5-zip. The generated panel includes its own weather.")
+        raise ValueError("--weather-csv is for --m5-zip. The generated data includes its own weather.")
     return synthetic(args.skus, args.seed)
