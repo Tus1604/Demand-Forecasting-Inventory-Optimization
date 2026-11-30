@@ -1,0 +1,88 @@
+name: Forecast and inventory benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - 'requirements*.txt'
+      - '.github/workflows/benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: ${{ matrix.dataset }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [synthetic, m5]
+    env:
+      DATASET: ${{ matrix.dataset }}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-full.txt
+      - name: Get M5 retail sales data
+        if: matrix.dataset == 'm5'
+        run: |
+          curl --fail --location --retry 2 --max-time 120 \
+            https://raw.githubusercontent.com/Nixtla/m5-forecasts/main/datasets/m5.zip \
+            --output m5.zip
+          python -m zipfile -t m5.zip
+      - name: Run benchmark
+        shell: bash
+        run: |
+          args=(--mode full --skus 5100 --out outputs-ci)
+          if [[ "$DATASET" == m5 ]]; then
+            args+=(--m5-zip m5.zip)
+          fi
+          python run.py "${args[@]}"
+      - name: Verify outputs and write job summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          result = json.loads(Path("outputs-ci/metrics.json").read_text())
+          assert result["series"] == 5100
+          assert "XGBoost" in result["forecast_test"]
+          assert {"Prophet", "ARIMA(2,0,1)"} <= result["pilot_forecast_test"].keys()
+          assert Path("outputs-ci/reorder_plan.csv.gz").stat().st_size > 0
+          lines = [
+              "## Forecast and inventory benchmark",
+              "",
+              f"**Data** · {result['data']}",
+              "",
+              f"**Selected model** · {result['selection']['model']}",
+              "",
+              "| Measure | Target | Observed | Met |",
+              "|---|---:|---:|:---:|",
+          ]
+          for metric in result["targets"]:
+              observed = metric["observed"]
+              value = "N/A" if observed is None else f"{observed:,.2f}"
+              met = "Yes" if metric["met"] else "No"
+              lines.append(f"| {metric['measure']} | {metric['target']:,} | {value} | {met} |")
+          lines += ["", "Inventory costs use scenario assumptions."]
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              summary.write("\n".join(lines) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ matrix.dataset }}
+          path: outputs-ci/
+          if-no-files-found: error
+          retention-days: 14
